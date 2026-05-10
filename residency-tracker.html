@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مذاكرتي - الريزيدانا</title>
+
+<!-- PWA Meta Tags -->
+<meta name="application-name" content="مذاكرتي">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مذاكرتي">
+<meta name="theme-color" content="#0a0f1e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="تطبيق مراجعة الريزيدانا بنظام التكرار المتباعد">
+
+<!-- PWA Icons (inline SVG as data URI) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230a0f1e'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle'%3E📚%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230a0f1e'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle'%3E📚%3C/text%3E%3C/svg%3E">
+
+<!-- Inline PWA Manifest -->
+<link rel="manifest" href="data:application/json,%7B%22name%22%3A%22%D9%85%D8%B0%D8%A7%D9%83%D8%B1%D8%AA%D9%8A%20-%20%D8%A7%D9%84%D8%B1%D9%8A%D8%B2%D9%8A%D8%AF%D8%A7%D9%86%D8%A7%22%2C%22short_name%22%3A%22%D9%85%D8%B0%D8%A7%D9%83%D8%B1%D8%AA%D9%8A%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0f1e%22%2C%22theme_color%22%3A%22%230a0f1e%22%2C%22description%22%3A%22%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%85%D8%B1%D8%A7%D8%AC%D8%B9%D8%A9%20%D8%A7%D9%84%D8%B1%D9%8A%D8%B2%D9%8A%D8%AF%D8%A7%D9%86%D8%A7%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520192%2520192'%253E%253Crect%2520width%3D'192'%2520height%3D'192'%2520rx%3D'40'%2520fill%3D'%25230a0f1e'%2F%253E%253Ctext%2520x%3D'96'%2520y%3D'130'%2520font-size%3D'100'%2520text-anchor%3D'middle'%253E%25F0%259F%2593%259A%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #1e3a5f;
+    --accent: #00d4aa;
+    --accent2: #0ea5e9;
+    --accent3: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --success: #10b981;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(0,212,170,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(14,165,233,0.07) 0%, transparent 50%);
+  }
+
+  header {
+    background: linear-gradient(135deg, #0d1b2e 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .logo {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .exam-countdown {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .exam-countdown .days {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent3);
+    line-height: 1;
+    font-family: 'Tajawal', sans-serif;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+
+  /* Today's Reviews Banner */
+  .today-banner {
+    background: linear-gradient(135deg, rgba(0,212,170,0.12), rgba(14,165,233,0.08));
+    border: 1px solid rgba(0,212,170,0.3);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .today-banner::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(0,212,170,0.08), transparent 70%);
+    pointer-events: none;
+  }
+
+  .today-banner h2 {
+    font-size: 14px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .today-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .today-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+    animation: slideIn 0.3s ease;
+  }
+
+  .today-item-info { flex: 1; }
+  .today-item-name { font-weight: 600; font-size: 15px; }
+  .today-item-review {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .review-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .r1 { background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+  .r2 { background: rgba(14,165,233,0.2); color: #0ea5e9; border: 1px solid rgba(14,165,233,0.3); }
+  .r3 { background: rgba(245,158,11,0.2); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+  .r4 { background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+
+  .done-btn {
+    background: none;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    transition: all 0.2s;
+    margin-right: 8px;
+  }
+
+  .done-btn:hover {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  .empty-today {
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+    padding: 12px;
+  }
+
+  /* Add Subject Form */
+  .add-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .add-section h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--accent2);
+  }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .form-group { flex: 1; min-width: 200px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  input[type="text"], input[type="date"], select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus, input[type="date"]:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,170,0.1);
+  }
+
+  .add-btn {
+    background: linear-gradient(135deg, var(--accent), #00b894);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 28px;
+    color: #0a0f1e;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    align-self: flex-end;
+    white-space: nowrap;
+  }
+
+  .add-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,212,170,0.3); }
+  .add-btn:active { transform: translateY(0); }
+
+  /* Subjects List */
+  .subjects-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .subjects-header h3 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .count-badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .subject-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+    animation: slideIn 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .subject-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+    border-radius: 0 16px 16px 0;
+  }
+
+  .subject-card:hover { border-color: rgba(0,212,170,0.3); transform: translateX(-2px); }
+
+  .subject-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .subject-name {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .subject-category {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    transition: color 0.2s;
+    line-height: 1;
+  }
+
+  .delete-btn:hover { color: var(--danger); }
+
+  .reviews-track {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .review-step {
+    flex: 1;
+    min-width: 70px;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+
+  .review-step.done {
+    background: rgba(16,185,129,0.1);
+    border-color: rgba(16,185,129,0.3);
+  }
+
+  .review-step.today-due {
+    background: rgba(245,158,11,0.1);
+    border-color: rgba(245,158,11,0.5);
+    animation: pulse 2s infinite;
+  }
+
+  .review-step.overdue {
+    background: rgba(239,68,68,0.1);
+    border-color: rgba(239,68,68,0.4);
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.3); }
+    50% { box-shadow: 0 0 0 6px rgba(245,158,11,0); }
+  }
+
+  .step-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .step-date {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .step-status {
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .review-step.done .step-date { color: var(--success); }
+  .review-step.today-due .step-date { color: var(--accent3); }
+  .review-step.overdue .step-date { color: var(--danger); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 32px;
+    font-weight: 900;
+    font-family: 'Tajawal', sans-serif;
+    line-height: 1;
+  }
+
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface);
+    border-radius: 4px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .no-subjects {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .no-subjects .icon { font-size: 48px; margin-bottom: 12px; }
+  .no-subjects p { font-size: 15px; }
+
+  /* Filter */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .filter-chip.active {
+    background: rgba(0,212,170,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .notification {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--success);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Cairo', sans-serif;
+    z-index: 999;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .notification.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 600px) {
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .reviews-track { gap: 4px; }
+    .review-step { padding: 6px 4px; min-width: 55px; }
+    .step-date { font-size: 10px; }
+    .form-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📚 مذاكرتي</div>
+  <div class="exam-countdown">
+    <div class="days" id="daysLeft">--</div>
+    <div>يوم للريزيدانا</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num" id="totalCount" style="color: var(--accent2)">0</div>
+      <div class="stat-label">مواضيع مذاكرة</div>
+      <div class="progress-bar"><div class="progress-fill" id="prog1" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="todayCount" style="color: var(--accent3)">0</div>
+      <div class="stat-label">مراجعة اليوم</div>
+      <div class="progress-bar"><div class="progress-fill" id="prog2" style="width:0%; background: linear-gradient(90deg, #f59e0b, #ef4444)"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="doneCount" style="color: var(--success)">0</div>
+      <div class="stat-label">مراجعات منجزة</div>
+      <div class="progress-bar"><div class="progress-fill" id="prog3" style="width:0%; background: linear-gradient(90deg, var(--success), #00d4aa)"></div></div>
+    </div>
+  </div>
+
+  <!-- Today's Reviews -->
+  <div class="today-banner">
+    <h2>🔔 مراجعات اليوم</h2>
+    <div class="today-list" id="todayList">
+      <div class="empty-today">لا توجد مراجعات اليوم 🎉</div>
+    </div>
+  </div>
+
+  <!-- Add Subject -->
+  <div class="add-section">
+    <h3>➕ إضافة موضوع جديد</h3>
+    <div class="form-row">
+      <div class="form-group" style="flex: 2">
+        <label>اسم الموضوع</label>
+        <input type="text" id="subjectName" placeholder="مثال: Cardiology - Heart Failure" />
+      </div>
+      <div class="form-group">
+        <label>التخصص</label>
+        <select id="subjectCategory">
+          <option value="قلب">❤️ قلب</option>
+          <option value="باطنية">🩺 باطنية</option>
+          <option value="جراحة">🔪 جراحة</option>
+          <option value="أطفال">👶 أطفال</option>
+          <option value="نساء وتوليد">🤰 نساء وتوليد</option>
+          <option value="أعصاب">🧠 أعصاب</option>
+          <option value="طوارئ">🚨 طوارئ</option>
+          <option value="أخرى">📌 أخرى</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>تاريخ المذاكرة</label>
+        <input type="date" id="subjectDate" />
+      </div>
+      <button class="add-btn" onclick="addSubject()">أضف ✓</button>
+    </div>
+  </div>
+
+  <!-- Subjects -->
+  <div class="subjects-header">
+    <h3>📖 المواضيع المذاكرة</h3>
+    <span class="count-badge" id="subjectCountBadge">0 موضوع</span>
+  </div>
+
+  <div class="filter-bar" id="filterBar">
+    <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">الكل</button>
+    <button class="filter-chip" data-filter="overdue" onclick="setFilter('overdue', this)">🔴 متأخر</button>
+    <button class="filter-chip" data-filter="today" onclick="setFilter('today', this)">🟡 اليوم</button>
+    <button class="filter-chip" data-filter="upcoming" onclick="setFilter('upcoming', this)">🟢 قادم</button>
+  </div>
+
+  <div id="subjectsList"></div>
+
+</div>
+
+<div class="notification" id="notification"></div>
+
+<script>
+const EXAM_DATE = new Date('2026-10-17');
+const REVIEW_DAYS = [3, 7, 18, 45];
+const REVIEW_LABELS = ['م١', 'م٢', 'م٣', 'م٤'];
+
+let subjects = JSON.parse(localStorage.getItem('residency_subjects') || '[]');
+let currentFilter = 'all';
+
+function save() {
+  localStorage.setItem('residency_subjects', JSON.stringify(subjects));
+}
+
+function getToday() {
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  return d;
+}
+
+function addDays(date, n) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + n);
+  d.setHours(0,0,0,0);
+  return d;
+}
+
+function formatDate(d) {
+  const date = new Date(d);
+  return date.toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' });
+}
+
+function getReviewDates(studyDate) {
+  return REVIEW_DAYS.map(n => addDays(studyDate, n));
+}
+
+function getSubjectStatus(subject) {
+  const today = getToday();
+  const reviews = getReviewDates(new Date(subject.studyDate));
+  let overdue = false, todayDue = false;
+
+  reviews.forEach((d, i) => {
+    if (subject.reviews[i]) return;
+    const diff = d - today;
+    if (diff < 0) overdue = true;
+    if (diff === 0) todayDue = true;
+  });
+
+  if (overdue) return 'overdue';
+  if (todayDue) return 'today';
+  return 'upcoming';
+}
+
+function addSubject() {
+  const name = document.getElementById('subjectName').value.trim();
+  const cat = document.getElementById('subjectCategory').value;
+  const date = document.getElementById('subjectDate').value;
+
+  if (!name || !date) {
+    showNotification('⚠️ أدخل اسم الموضوع والتاريخ', '#ef4444');
+    return;
+  }
+
+  const subject = {
+    id: Date.now().toString(),
+    name,
+    category: cat,
+    studyDate: date,
+    reviews: [false, false, false, false],
+    addedAt: new Date().toISOString()
+  };
+
+  subjects.unshift(subject);
+  save();
+  document.getElementById('subjectName').value = '';
+  render();
+  showNotification('✅ تمت إضافة الموضوع');
+}
+
+function markReview(id, reviewIndex) {
+  const s = subjects.find(s => s.id === id);
+  if (!s) return;
+  s.reviews[reviewIndex] = true;
+  save();
+  render();
+  showNotification('✅ تمت المراجعة!');
+}
+
+function deleteSubject(id) {
+  if (!confirm('هل تريد حذف هذا الموضوع؟')) return;
+  subjects = subjects.filter(s => s.id !== id);
+  save();
+  render();
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderSubjects();
+}
+
+function render() {
+  updateCountdown();
+  updateStats();
+  renderToday();
+  renderSubjects();
+}
+
+function updateCountdown() {
+  const today = getToday();
+  const diff = Math.ceil((EXAM_DATE - today) / (1000 * 60 * 60 * 24));
+  document.getElementById('daysLeft').textContent = diff;
+}
+
+function updateStats() {
+  const today = getToday();
+  let todayCnt = 0, doneCnt = 0, totalReviews = 0;
+
+  subjects.forEach(s => {
+    const reviews = getReviewDates(new Date(s.studyDate));
+    reviews.forEach((d, i) => {
+      totalReviews++;
+      if (s.reviews[i]) { doneCnt++; return; }
+      if (d - today === 0) todayCnt++;
+      else if (d < today) todayCnt++;
+    });
+  });
+
+  document.getElementById('totalCount').textContent = subjects.length;
+  document.getElementById('todayCount').textContent = todayCnt;
+  document.getElementById('doneCount').textContent = doneCnt;
+  document.getElementById('subjectCountBadge').textContent = subjects.length + ' موضوع';
+
+  const totalPossible = subjects.length * 4;
+  document.getElementById('prog1').style.width = Math.min(subjects.length * 5, 100) + '%';
+  document.getElementById('prog2').style.width = todayCnt > 0 ? Math.min(todayCnt * 20, 100) + '%' : '0%';
+  document.getElementById('prog3').style.width = totalPossible > 0 ? (doneCnt / totalPossible * 100) + '%' : '0%';
+}
+
+function renderToday() {
+  const today = getToday();
+  const list = document.getElementById('todayList');
+  const items = [];
+
+  subjects.forEach(s => {
+    const reviews = getReviewDates(new Date(s.studyDate));
+    reviews.forEach((d, i) => {
+      if (s.reviews[i]) return;
+      const diff = d - today;
+      if (diff <= 0) {
+        items.push({ subject: s, reviewIndex: i, overdue: diff < 0 });
+      }
+    });
+  });
+
+  if (items.length === 0) {
+    list.innerHTML = '<div class="empty-today">لا توجد مراجعات اليوم 🎉 استمر في المذاكرة!</div>';
+    return;
+  }
+
+  list.innerHTML = items.map(item => `
+    <div class="today-item">
+      <div class="today-item-info">
+        <div class="today-item-name">${item.subject.name}</div>
+        <div class="today-item-review">${item.subject.category} • ${REVIEW_LABELS[item.reviewIndex]} ${item.overdue ? '⚠️ متأخرة' : ''}</div>
+      </div>
+      <button class="done-btn" onclick="markReview('${item.subject.id}', ${item.reviewIndex})">تمت ✓</button>
+      <span class="review-badge r${item.reviewIndex + 1}">${REVIEW_LABELS[item.reviewIndex]}</span>
+    </div>
+  `).join('');
+}
+
+function renderSubjects() {
+  const today = getToday();
+  const list = document.getElementById('subjectsList');
+
+  let filtered = subjects;
+  if (currentFilter !== 'all') {
+    filtered = subjects.filter(s => getSubjectStatus(s) === currentFilter);
+  }
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="no-subjects"><div class="icon">📭</div><p>${currentFilter === 'all' ? 'لا توجد مواضيع بعد، ابدأ المذاكرة!' : 'لا توجد مواضيع في هذه الفئة'}</p></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(s => {
+    const reviews = getReviewDates(new Date(s.studyDate));
+    const stepsHtml = reviews.map((d, i) => {
+      const diff = d - today;
+      let cls = '', icon = '';
+      if (s.reviews[i]) { cls = 'done'; icon = '✓'; }
+      else if (diff < 0) { cls = 'overdue'; icon = '!'; }
+      else if (diff === 0) { cls = 'today-due'; icon = '⚡'; }
+      else { icon = ''; }
+
+      return `<div class="review-step ${cls}">
+        <div class="step-label">${REVIEW_LABELS[i]}</div>
+        <div class="step-date">${formatDate(d)}</div>
+        <div class="step-status">${s.reviews[i] ? '✅' : diff < 0 ? '🔴' : diff === 0 ? '⚡' : '⏳'}</div>
+        ${!s.reviews[i] && diff <= 0 ? `<div style="margin-top:4px"><button onclick="markReview('${s.id}',${i})" style="background:none;border:none;cursor:pointer;font-size:10px;color:var(--accent);font-family:'Cairo',sans-serif;">تم</button></div>` : ''}
+      </div>`;
+    }).join('');
+
+    return `<div class="subject-card">
+      <div class="subject-top">
+        <div>
+          <div class="subject-name">${s.name}</div>
+          <div class="subject-category">${s.category} • ذاكرت يوم ${formatDate(s.studyDate)}</div>
+        </div>
+        <button class="delete-btn" onclick="deleteSubject('${s.id}')">✕</button>
+      </div>
+      <div class="reviews-track">${stepsHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function showNotification(msg, color = '#10b981') {
+  const n = document.getElementById('notification');
+  n.textContent = msg;
+  n.style.background = color;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 2500);
+}
+
+// Set today's date as default
+document.getElementById('subjectDate').valueAsDate = new Date();
+
+// Init
+render();
+
+// Register inline Service Worker for offline support
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'moudakaraty-v1';
+    self.addEventListener('install', e => { self.skipWaiting(); });
+    self.addEventListener('activate', e => { self.clients.claim(); });
+    self.addEventListener('fetch', e => {
+      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+        return caches.open(CACHE).then(c => { c.put(e.request, res.clone()); return res; });
+      })));
+    });
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+</script>
+</body>
+</html>
